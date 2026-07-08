@@ -1,0 +1,21 @@
+<view wx:if="{{visible}}" class="modal-mask" catchtap="handleCancel">
+  <view class="modal-card picker-card" catchtap="noop">
+    <view class="modal-title">选择日期</view>
+    <view class="modal-subtitle">请选择年、月、日，确认后将刷新当前列表数据。</view>
+    <picker-view class="picker-view" indicator-style="height: 88rpx;" value="{{[yearIndex, monthIndex, dayIndex]}}" bindchange="handleColumnChange">
+      <picker-view-column>
+        <view wx:for="{{years}}" wx:key="*this" class="picker-item">{{item}}年</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view wx:for="{{months}}" wx:key="*this" class="picker-item">{{item}}月</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view wx:for="{{days}}" wx:key="*this" class="picker-item">{{item}}日</view>
+      </picker-view-column>
+    </picker-view>
+    <view class="modal-actions">
+      <button class="secondary-button" bindtap="handleCancel">取消</button>
+      <button class="primary-button" bindtap="handleConfirm">确认</button>
+    </view>
+  </view>
+</view>

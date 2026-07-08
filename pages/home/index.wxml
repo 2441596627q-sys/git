@@ -1,0 +1,139 @@
+<view class="page-shell">
+  <view wx:if="{{showLoginMask}}" class="login-mask">
+    <view class="login-card">
+      <view class="login-title">微信授权登录</view>
+      <view class="login-copy">首次进入时，请先完成微信授权登录。授权成功后，“我的”页面会自动显示当前微信用户的头像和昵称。</view>
+      <view class="login-actions">
+        <button class="secondary-button" bindtap="closeLoginMask">稍后再说</button>
+        <button class="primary-button" bindtap="handleWechatLogin">微信登录</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="hero-panel">
+    <view class="hero-top">
+      <view class="coach-block">
+        <block wx:if="{{avatarUrl}}">
+          <image class="login-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>
+          <view class="avatar-ring">
+            <view class="avatar-core">K</view>
+          </view>
+        </block>
+        <view>
+          <view class="coach-kicker">自律 · 专注 · 突破</view>
+          <view class="coach-name name-ellipsis">{{displayName}}</view>
+        </view>
+      </view>
+      <view class="hero-date">
+        <text class="hero-date-main">{{todayDate}}</text>
+        <text class="hero-date-sub">{{todayWeek}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <view>
+        <view class="section-eyebrow">今日概览</view>
+        <view class="section-title">训练与饮食总览</view>
+      </view>
+    </view>
+    <view wx:if="{{showOverviewLoading}}" class="stat-grid">
+      <view class="skeleton-card">
+        <view class="skeleton-line short"></view>
+        <view class="skeleton-line long"></view>
+      </view>
+      <view class="skeleton-card">
+        <view class="skeleton-line short"></view>
+        <view class="skeleton-line long"></view>
+      </view>
+      <view class="skeleton-card">
+        <view class="skeleton-line short"></view>
+        <view class="skeleton-line long"></view>
+      </view>
+    </view>
+    <view wx:else class="stat-grid">
+      <view class="stat-card">
+        <text class="muted">已完成训练</text>
+        <text class="stat-value">{{summary.completedWorkouts}} / {{summary.workoutCount}}</text>
+      </view>
+      <view class="stat-card">
+        <text class="muted">已记录餐次</text>
+        <text class="stat-value">{{summary.mealCount}}</text>
+      </view>
+      <view class="stat-card">
+        <text class="muted">今日训练时长</text>
+        <text class="stat-value">{{summary.totalMinutes}} 分钟</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <view>
+        <view class="section-eyebrow">卡路里概览</view>
+      </view>
+    </view>
+    <view class="date-trigger" bindtap="openDatePicker" hover-class="date-trigger-hover">
+      <view class="date-center">
+        <text class="date-label">{{selectedDate}}</text>
+        <text class="date-text">{{selectedDateText}}</text>
+      </view>
+      <text class="date-trigger-action">选择日期</text>
+    </view>
+
+    <view wx:if="{{showChartLoading}}" class="chart-layout chart-skeleton">
+      <view class="skeleton-card chart-skeleton-ring"></view>
+      <view class="skeleton-card chart-skeleton-card"></view>
+    </view>
+
+    <view wx:else class="chart-section">
+      <view class="chart-layout">
+        <view class="chart-visual-card">
+          <view class="chart-wrap" bindtap="handleChartTap">
+            <canvas id="calorieCanvas" type="2d" class="calorie-canvas"></canvas>
+          </view>
+        </view>
+
+        <view class="energy-card">
+          <view class="energy-card-head">
+            <text class="energy-card-kicker">热量缺口</text>
+            <text class="energy-status {{energyCard.statusClass}}">{{energyCard.status}}</text>
+          </view>
+          <text class="energy-value {{energyCard.totalNetCalories === 0 ? 'is-zero' : ''}}">{{energyCard.totalNetCalories}}</text>
+          <text class="energy-unit">kcal</text>
+          <view class="energy-metrics">
+            <view class="energy-metric-item">
+              <view class="legend-dot intake"></view>
+              <view class="energy-metric-copy">
+                <text class="energy-metric-label">饮食摄入</text>
+                <text class="energy-metric-value">{{ringSummary.totalCalories}} kcal</text>
+              </view>
+            </view>
+            <view class="energy-metric-item">
+              <view class="legend-dot burn"></view>
+              <view class="energy-metric-copy">
+                <text class="energy-metric-label">运动消耗</text>
+                <text class="energy-metric-value">{{ringSummary.totalBurnedCalories}} kcal</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{ringSummary.totalCalories === 0 && ringSummary.totalBurnedCalories === 0}}" class="empty-state">
+        <view class="empty-illustration"></view>
+        <view>当前日期暂无饮食摄入或训练消耗数据</view>
+      </view>
+
+      <view wx:if="{{activeTooltip}}" class="chart-tooltip">
+        <text class="chart-tooltip-title">{{activeTooltip.title}}</text>
+        <text class="chart-tooltip-value">{{activeTooltip.value}} kcal</text>
+      </view>
+    </view>
+  </view>
+
+  <date-picker visible="{{showDatePicker}}" value="{{selectedDate}}" bindcancel="closeDatePicker" bindconfirm="handleDateConfirm" />
+</view>

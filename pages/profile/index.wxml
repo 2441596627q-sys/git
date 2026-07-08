@@ -1,0 +1,84 @@
+<view class="page-shell profile-page">
+  <view class="profile-hero-card">
+    <view class="profile-hero-tools">
+      <view class="profile-tool-button" bindtap="openProfileModal">编辑</view>
+    </view>
+    <view class="profile-user-row">
+      <block wx:if="{{userProfile && userProfile.avatarUrl}}">
+        <image class="profile-avatar-large" src="{{userProfile.avatarUrl}}" mode="aspectFill"></image>
+      </block>
+      <block wx:else>
+        <view class="profile-avatar-large profile-avatar-fallback">K</view>
+      </block>
+      <view class="profile-user-copy">
+        <view class="profile-name name-ellipsis">{{profileName}}</view>
+        <view class="profile-status-row">
+          <view class="status-dot"></view>
+          <text class="profile-status-text">{{profileStatus}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="profile-section">
+    <view class="profile-section-title">个性签名</view>
+    <textarea class="profile-signature-box" value="{{signature}}" placeholder="写一句特别激励你的话" maxlength="60" bindinput="onSignatureInput"></textarea>
+  </view>
+
+  <view class="profile-section">
+    <view class="profile-section-head">
+      <view class="profile-section-title">训练日志</view>
+      <view class="profile-date-trigger" bindtap="openDatePicker" hover-class="date-trigger-hover">
+        <view class="profile-date-copy">
+          <text class="profile-date-label">{{currentDate}}</text>
+          <text class="profile-date-text">{{dateText}}</text>
+        </view>
+        <text class="profile-date-action">选择日期</text>
+      </view>
+    </view>
+    <textarea class="profile-log-box" value="{{notes}}" placeholder="记录当天的训练反馈、动作纠正重点" bindinput="onNotesInput"></textarea>
+    <view wx:if="{{!notes}}" class="empty-state profile-log-empty">
+      <view class="empty-illustration"></view>
+      <view>当前日期暂无训练日志，开始记录今天的训练感受吧</view>
+    </view>
+  </view>
+
+  <view class="profile-logout-wrap">
+    <button class="profile-logout-button" bindtap="logoutProfile">退出登录</button>
+  </view>
+
+  <view wx:if="{{showEditPanel}}" class="modal-mask">
+    <view class="modal-card">
+      <view class="modal-title">编辑个人信息</view>
+      <view class="modal-subtitle">修改后将同步更新首页和“我的”页面展示。</view>
+      <view class="modal-body">
+        <view class="form-grid">
+          <view>
+            <view class="field-label">头像</view>
+            <button class="picker-field" open-type="chooseAvatar" bindchooseavatar="handleChooseAvatar">
+              <block wx:if="{{profileForm.avatarUrl}}">
+                <view class="profile-top">
+                  <image class="login-avatar" src="{{profileForm.avatarUrl}}" mode="aspectFill"></image>
+                  <view class="muted">点击更换头像</view>
+                </view>
+              </block>
+              <block wx:else>
+                <view class="muted">点击选择头像</view>
+              </block>
+            </button>
+          </view>
+          <view>
+            <view class="field-label">昵称</view>
+            <input class="input" placeholder="请输入昵称" value="{{profileForm.nickName}}" bindinput="handleNicknameInput" maxlength="20" />
+          </view>
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button class="secondary-button" bindtap="closeProfileModal">取消</button>
+        <button class="primary-button" bindtap="saveProfile">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <date-picker visible="{{showDatePicker}}" value="{{currentDate}}" bindcancel="closeDatePicker" bindconfirm="handleDateConfirm" />
+</view>

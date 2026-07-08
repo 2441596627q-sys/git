@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "训练计划",
+  "usingComponents": {
+    "date-picker": "/components/date-picker/index"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/plan/index",
+    "pages/meals/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "FitCoach",
+    "navigationBarBackgroundColor": "#161311",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f6f1ea",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#8f867d",
+    "selectedColor": "#ff6428",
+    "backgroundColor": "#141210",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/plan/index",
+        "text": "训练计划"
+      },
+      {
+        "pagePath": "pages/meals/index",
+        "text": "饮食记录"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

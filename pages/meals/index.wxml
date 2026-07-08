@@ -1,0 +1,119 @@
+<view class="page-shell">
+  <view class="panel date-filter">
+    <view class="section-head">
+      <view>
+        <view class="section-eyebrow">饮食记录</view>
+        <view class="section-title">按日期查看餐次数据</view>
+      </view>
+      <button class="primary-button" bindtap="openCreateModal">新增餐次</button>
+    </view>
+    <view class="date-trigger" bindtap="openDatePicker" hover-class="date-trigger-hover">
+      <view class="date-center">
+        <text class="date-label">{{currentDate}}</text>
+        <text class="date-text">{{dateText}}</text>
+      </view>
+      <text class="date-trigger-action">选择日期</text>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <view class="section-title">餐次列表</view>
+      <view class="metric-value">{{summary.mealCount}} 餐</view>
+    </view>
+    <view wx:if="{{meals.length}}" class="meal-list">
+      <view class="meal-item" wx:for="{{meals}}" wx:key="id">
+        <view class="meal-row-header">
+          <view>
+            <view class="meal-title">{{item.type}}</view>
+            <view class="meal-meta">{{item.time}} · {{item.name}}</view>
+          </view>
+          <view class="metric-value">{{item.calories}} kcal</view>
+        </view>
+        <view class="meal-tags">
+          <view class="tag accent">碳水 {{item.carbs}}g</view>
+          <view class="tag accent">蛋白 {{item.protein}}g</view>
+          <view class="tag accent">脂肪 {{item.fat}}g</view>
+        </view>
+        <view class="action-row">
+          <view class="action-button" data-id="{{item.id}}" bindtap="openEditModal">编辑</view>
+          <view class="action-button danger" data-id="{{item.id}}" bindtap="deleteMeal">删除</view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">
+      <view class="empty-illustration"></view>
+      <view>当前日期还没有饮食记录</view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <view>
+        <view class="section-eyebrow">营养汇总</view>
+        <view class="section-title">今日三大营养素</view>
+      </view>
+    </view>
+    <view class="macro-grid">
+      <view class="macro-card">
+        <text class="muted">碳水</text>
+        <text class="macro-value">{{summary.totalCarbs}}g</text>
+      </view>
+      <view class="macro-card">
+        <text class="muted">蛋白质</text>
+        <text class="macro-value">{{summary.totalProtein}}g</text>
+      </view>
+      <view class="macro-card">
+        <text class="muted">脂肪</text>
+        <text class="macro-value">{{summary.totalFat}}g</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showModal}}" class="modal-mask">
+    <view class="modal-card">
+      <view class="modal-title">{{editingId ? '编辑饮食记录' : '新增饮食记录'}}</view>
+      <view class="modal-subtitle">统一弹窗录入餐次信息，保存后会同步到当前日期。</view>
+      <scroll-view class="modal-body" scroll-y>
+        <view class="form-grid">
+          <view>
+            <view class="field-label">餐次</view>
+            <picker mode="selector" range="{{mealTypes}}" value="{{mealTypeIndex}}" bindchange="handleMealTypeChange">
+              <view class="picker-field">{{form.type}}</view>
+            </picker>
+          </view>
+          <view>
+            <view class="field-label">时间</view>
+            <input class="input" placeholder="12:30" value="{{form.time}}" data-field="time" bindinput="handleInputChange" />
+          </view>
+          <view>
+            <view class="field-label">食物内容</view>
+            <input class="input" placeholder="鸡胸肉 + 糙米 + 西兰花" value="{{form.name}}" data-field="name" bindinput="handleInputChange" />
+          </view>
+          <view>
+            <view class="field-label">热量(kcal)</view>
+            <input class="input" type="number" placeholder="450" value="{{form.calories}}" data-field="calories" bindinput="handleInputChange" />
+          </view>
+          <view>
+            <view class="field-label">碳水(g)</view>
+            <input class="input" type="number" placeholder="50" value="{{form.carbs}}" data-field="carbs" bindinput="handleInputChange" />
+          </view>
+          <view>
+            <view class="field-label">蛋白质(g)</view>
+            <input class="input" type="number" placeholder="35" value="{{form.protein}}" data-field="protein" bindinput="handleInputChange" />
+          </view>
+          <view>
+            <view class="field-label">脂肪(g)</view>
+            <input class="input" type="number" placeholder="12" value="{{form.fat}}" data-field="fat" bindinput="handleInputChange" />
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="secondary-button" bindtap="closeModal">取消</button>
+        <button class="primary-button" bindtap="saveMeal">{{editingId ? '保存修改' : '保存餐次'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <date-picker visible="{{showDatePicker}}" value="{{currentDate}}" bindcancel="closeDatePicker" bindconfirm="handleDateConfirm" />
+</view>

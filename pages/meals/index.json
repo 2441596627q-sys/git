@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "饮食记录",
+  "usingComponents": {
+    "date-picker": "/components/date-picker/index"
+  }
+}

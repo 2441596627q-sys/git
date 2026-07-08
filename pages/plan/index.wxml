@@ -1,0 +1,149 @@
+<view class="page-shell">
+  <view class="panel date-filter">
+    <view class="section-head">
+      <view>
+        <view class="section-eyebrow">训练计划</view>
+        <view class="section-title">按日期查看训练安排</view>
+      </view>
+      <button class="primary-button" bindtap="openCreateModal">新增训练</button>
+    </view>
+    <view class="date-trigger" bindtap="openDatePicker" hover-class="date-trigger-hover">
+      <view class="date-center">
+        <text class="date-label">{{currentDate}}</text>
+        <text class="date-text">{{dateText}}</text>
+      </view>
+      <text class="date-trigger-action">选择日期</text>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <view class="section-title">训练列表</view>
+      <view class="metric-value">{{summary.totalMinutes}} 分钟</view>
+    </view>
+    <view wx:if="{{workouts.length}}" class="training-list">
+      <view class="training-item training-item-clickable" wx:for="{{workouts}}" wx:key="id" data-id="{{item.id}}" bindtap="openWorkoutDetail" hover-class="training-item-hover">
+        <view class="training-row">
+          <view class="training-main">
+            <view class="training-title">{{item.name}}</view>
+            <view class="training-meta">{{item.description || '点击查看分组详情与训练说明'}}</view>
+          </view>
+          <view class="toggle-button {{item.done ? 'done' : ''}}" data-id="{{item.id}}" catchtap="toggleWorkout">
+            {{item.done ? '已完成' : '待完成'}}
+          </view>
+        </view>
+        <view class="training-tags">
+          <view class="tag">{{item.groupCount}} 组</view>
+          <view class="tag">{{item.groupSummary}}</view>
+          <view class="tag accent">{{item.minutes}} 分钟</view>
+          <view class="tag accent">{{item.calories}} kcal</view>
+        </view>
+        <view class="action-row">
+          <view class="action-button" data-id="{{item.id}}" catchtap="openEditModal">编辑</view>
+          <view class="action-button danger" data-id="{{item.id}}" catchtap="deleteWorkout">删除</view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">
+      <view class="empty-illustration"></view>
+      <view>当前日期还没有训练安排</view>
+    </view>
+  </view>
+
+  <view wx:if="{{showDetailModal && activeWorkout}}" class="modal-mask">
+    <view class="modal-card">
+      <view class="modal-title">{{activeWorkout.name}}</view>
+      <view class="modal-subtitle">{{activeWorkout.description || '暂无动作说明，可在编辑中补充。'}}</view>
+      <scroll-view class="modal-body" scroll-y>
+        <view class="detail-stack">
+          <view class="detail-summary-row">
+            <view class="detail-metric-card">
+              <text class="detail-metric-label">完成状态</text>
+              <text class="detail-metric-value">{{activeWorkout.statusText}}</text>
+            </view>
+            <view class="detail-metric-card">
+              <text class="detail-metric-label">训练时长</text>
+              <text class="detail-metric-value">{{activeWorkout.minutes}} 分钟</text>
+            </view>
+            <view class="detail-metric-card">
+              <text class="detail-metric-label">消耗热量</text>
+              <text class="detail-metric-value">{{activeWorkout.calories}} kcal</text>
+            </view>
+          </view>
+          <view class="detail-section">
+            <view class="field-label">训练分组</view>
+            <view class="detail-group-list">
+              <view class="detail-group-item" wx:for="{{activeWorkout.groups}}" wx:key="index">
+                <view class="detail-group-title">第 {{index + 1}} 组</view>
+                <view class="detail-group-tags">
+                  <view class="tag">{{item.weight}} kg</view>
+                  <view class="tag">{{item.reps}} 次</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="secondary-button" bindtap="closeDetailModal">关闭</button>
+        <button class="primary-button" bindtap="editFromDetail">快捷编辑</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showModal}}" class="modal-mask">
+    <view class="modal-card">
+      <view class="modal-title">{{editingId ? '编辑训练动作' : '新增训练动作'}}</view>
+      <view class="modal-subtitle">统一弹窗录入训练信息，保存后会同步到当前日期。</view>
+      <scroll-view class="modal-body" scroll-y>
+        <view class="form-grid">
+          <view>
+            <view class="field-label">动作名称</view>
+            <input class="input" placeholder="例如：杠铃深蹲" value="{{form.name}}" data-field="name" bindinput="handleInputChange" />
+          </view>
+          <view>
+            <view class="field-label">训练时长(分钟)</view>
+            <input class="input" type="number" placeholder="12" value="{{form.minutes}}" data-field="minutes" bindinput="handleInputChange" />
+          </view>
+          <view>
+            <view class="field-label">消耗卡路里(kcal)</view>
+            <input class="input" type="number" placeholder="120" value="{{form.calories}}" data-field="calories" bindinput="handleInputChange" />
+          </view>
+          <view class="group-editor-card">
+            <view class="group-editor-head">
+              <view class="field-label no-margin">组数管理</view>
+              <button class="pill-button compact-pill" bindtap="addGroup">添加一组</button>
+            </view>
+            <view class="group-form-list">
+              <view class="group-form-item" wx:for="{{form.groups}}" wx:key="index">
+                <view class="group-form-top">
+                  <view class="group-form-title">第 {{index + 1}} 组</view>
+                  <view class="group-form-actions">
+                    <button class="pill-button compact-pill" data-index="{{index}}" bindtap="copyPrevGroup">复制上一组</button>
+                    <button class="secondary-button compact-secondary" data-index="{{index}}" bindtap="removeGroup">删除</button>
+                  </view>
+                </view>
+                <view class="group-form-grid">
+                  <view>
+                    <view class="field-label">重量 (kg)</view>
+                    <input class="input" type="number" placeholder="20" value="{{item.weight}}" data-index="{{index}}" data-field="weight" bindinput="handleGroupInput" />
+                  </view>
+                  <view>
+                    <view class="field-label">次数</view>
+                    <input class="input" type="number" placeholder="10" value="{{item.reps}}" data-index="{{index}}" data-field="reps" bindinput="handleGroupInput" />
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="secondary-button" bindtap="closeModal">取消</button>
+        <button class="primary-button" bindtap="saveWorkout">{{editingId ? '保存修改' : '保存训练'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <date-picker visible="{{showDatePicker}}" value="{{currentDate}}" bindcancel="closeDatePicker" bindconfirm="handleDateConfirm" />
+</view>
